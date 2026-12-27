@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Goliya Yard Ledger</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f5f3;--card:#fff;--ink:#17231f;--mut:#5d6d66;--line:#d3dbd6;--pri:#245447;--pi:#fff;--grn:#d1ebd6;--red:#f5c9c9;--amb:#faedc2;--bad:#a3201a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101815;--card:#18231f;--ink:#e6eee9;--mut:#9aada5;--line:#2e3d37;--pri:#6fb7a0;--pi:#0c1411;--grn:#1f4a2e;--red:#5a2424;--amb:#524515;--bad:#ff8f87;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101815;--card:#18231f;--ink:#e6eee9;--mut:#9aada5;--line:#2e3d37;--pri:#6fb7a0;--pi:#0c1411;--grn:#1f4a2e;--red:#5a2424;--amb:#524515;--bad:#ff8f87;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:3px solid var(--pri);background:var(--card)}
+header h1{font-size:22px}.pill{border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--mut)}
+nav{display:flex;gap:4px;padding:8px 18px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;color:var(--mut);padding:8px 14px;font:inherit;cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);font-weight:700;border-color:var(--pri)}
+main{max-width:1150px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px}.kpi b{display:block;font:700 22px Georgia,serif}.kpi span{color:var(--mut);font-size:12px}
+.bar{height:10px;background:var(--pri);border-radius:2px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:var(--bg);font-weight:600;position:sticky;top:0}th:first-child,td:first-child,.l{text-align:left}
+tr.Measured td{background:var(--grn)}tr.Production td{background:var(--red)}tr.Pending td{background:var(--card)}tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+button.b{background:var(--pri);color:var(--pi);border:0;border-radius:4px;padding:7px 14px;font:inherit;cursor:pointer}button.g{background:none;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 12px;font:inherit;cursor:pointer}button.x{color:var(--bad);border-color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px 8px;max-width:100%}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.fg label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;overflow:auto;padding:max(16px,env(safe-area-inset-top,0px)) 12px;z-index:5}#modal>div{max-width:820px;margin:0 auto}
+.warn{color:var(--bad);font-size:12px;white-space:normal;text-align:left}.mut{color:var(--mut)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:4px;display:none;z-index:9}
+.bill{max-width:520px;margin:0 auto;border:2px solid var(--ink);padding:14px;background:var(--card)}.bill table td,.bill table th{border:1px solid var(--ink);text-align:right}.bill .c{text-align:center}.bill .kv{display:flex;gap:8px;padding:2px 0}.bill .kv b{width:48%}
+@media print{header,nav,.noprint,#modal,#toast{display:none!important}body{background:#fff;color:#000}main{padding:0}.bill{border-color:#000;background:#fff;color:#000}.bill table td,.bill table th{border-color:#000}}
+@media(prefers-reduced-motion:no-preference){nav button{transition:color .15s}}
+@page bill{size:A4 portrait;margin:10mm}@page led{size:A4 landscape;margin:10mm}.bill{page:bill}.ledger{page:led}
+@media print{:root{padding:0}.bill{width:100%;max-width:none;margin:0;font-size:11pt;break-inside:avoid;border:2px solid #000}.bill table td,.bill table th{padding:3px 8px}.bill h3{font-size:16pt}.ledger table{font-size:9pt}th{position:static}}
+.bill{max-width:190mm;padding:8mm;font-size:10pt;line-height:1.3;print-color-adjust:exact;-webkit-print-color-adjust:exact}.bill h3{font-size:15pt;text-align:center}.bill .sub{text-align:center;font-weight:700;margin:2px 0 8px}
+.bill .info{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;margin-bottom:8px}.bill .info div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--mut);padding:1px 0}
+.bill table{width:100%}.bill th,.bill td{border:1px solid var(--ink);padding:3px 7px;text-align:right}.bill td:first-child{text-align:left}.bill .sec td{background:var(--bg);font-weight:700}.bill .tt td{font-weight:700}.bill .net td{font-size:12pt;font-weight:700;background:var(--bg)}
+.bill .sig{display:flex;justify-content:space-between;margin-top:20mm}.bill .sig span{border-top:1px solid var(--ink);padding-top:2px;min-width:55mm;text-align:center}
+@media print{html,body{height:auto}main{max-width:none;padding:0}.bill{width:190mm;max-width:none;padding:6mm;break-inside:avoid;border:1.5px solid #000}.bill th,.bill td{border-color:#000}.bill .sec td,.bill .net td{background:#eee!important}}
+</style></head><body>
+<header><h1 id="firm">Goliya Yard Ledger</h1><span id="hr" style="display:flex;gap:8px;align-items:center"></span></header>
+<nav id="nav"></nav><main id="v"><p>Signing in…</p></main><div id="modal"></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),n=v=>+v||0,r2=x=>Math.round((x+1e-9)*100)/100,G=['A','B','C','D'],DATE=/^\d{4}\/\d{2}\/\d{2}$/;
+const fmt=x=>n(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),dash=x=>n(x)?fmt(x):'-';
+const h=(t,a={},...k)=>{const e=document.createElement(t);let val;for(const[x,v]of Object.entries(a)){if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(x==='class')e.className=v;else if(x==='value')val=v;else if(v!==false&&v!=null)e.setAttribute(x,v)}k.flat(9).forEach(c=>{if(c!==false&&c!=null)e.append(c instanceof Node?c:document.createTextNode(c))});if(val!=null)e.value=val;return e};
+let T="",S={entries:[],parties:[],users:[],payments:[],auth:false,mode:"login",status:"",uname:"",view:'dash',q:'',stage:'',party:'',sel:null,role:'Viewer',me:null,set:{firm:'YOUR FIRM NAME',fare:'Show only',rates:[{from:'2083/01/01',A:700,B:650,C:600,D:320,mix:50,f6:0}]}};
+const canW=()=>S.role!=='Viewer',isA=()=>S.role==='Admin';
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.style.display='block';t.style.background=bad?'var(--bad)':'var(--ink)';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3500)}
+function sched(d){const r=(S.set.rates||[]).filter(r=>r.from&&d&&r.from<=d).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0);return r.pop()||{}}
+function calc(e){const s=sched(e.edate),o=(k,d)=>(e[k]===''||e[k]==null)?n(d):n(e[k]);
+const rt={A:o('rA',s.A),B:o('rB',s.B),C:o('rC',s.C),D:o('rD',s.D),m1:o('m1r',s.mix),m2:o('m2r',s.mix),f6:o('r6',s.f6)};
+const q4=G.reduce((t,g)=>t+n(e['q'+g]),0),a4=G.reduce((t,g)=>t+r2(n(e['q'+g])*rt[g]),0),mq=n(e.m1q)+n(e.m2q),ma=r2(n(e.m1q)*rt.m1)+r2(n(e.m2q)*rt.m2),a6=r2(n(e.q6)*rt.f6);
+const fa=S.set.fare==='Add to Net'?n(e.fare):S.set.fare==='Deduct from Net'?-n(e.fare):0,gross=r2(a4+a6),net=r2(gross-ma+fa);
+return{rt,q4,a4,mq,ma,a6,fa,gross,net,stage:e.prod==='Yes'?'Production':(q4+n(e.q6)>0?'Measured':'Pending')}}
+function issues(e,c){const p=[],m=c.q4+n(e.q6)>0;if(!S.parties.some(x=>x.name===e.party))p.push('Party not in list');if(!e.veh)p.push('Vehicle no. missing');if(!DATE.test(e.edate||''))p.push('Entry date must be yyyy/mm/dd');
+if(c.stage==='Production'&&!m)p.push('In production but not measured');if(m&&!DATE.test(e.mdate||''))p.push('Measured date missing');if(n(e.rej)>n(e.pcs))p.push('Rejected > total pieces');if(c.mq>c.q4)p.push('Mix QFT > 4 ft QFT');
+if(G.some(g=>n(e['q'+g])>0&&!c.rt[g])||(n(e.m1q)>0&&!c.rt.m1)||(n(e.m2q)>0&&!c.rt.m2)||(n(e.q6)>0&&!c.rt.f6))p.push('Rate missing');if(c.net<0)p.push('Net is negative');
+if(S.entries.some(x=>x.id!==e.id&&x.veh===e.veh&&x.edate===e.edate))p.push('Duplicate vehicle + date');return p}
+const rows=()=>S.entries.map(e=>{const c=calc(e);return{e,c,i:issues(e,c)}}).sort((a,b)=>n(b.e.sr)-n(a.e.sr));
+const sum=(rs,f)=>rs.reduce((t,r)=>t+n(f(r)),0);
+const tbl=(hd,body,foot)=>h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},hd.map(x=>h('th',{},x)))),h('tbody',{},body),foot?h('tfoot',{},foot):null));
+const nums=r=>[fmt(r.c.q4),dash(r.e.q6),fmt(r.c.gross),dash(r.c.ma),fmt(r.c.net)];
+function kpi(l,v){return h('div',{class:'kpi'},h('b',{},v),h('span',{},l))}
+const TABS=[['dash','Dashboard'],['veh','Vehicles'],['par','Parties'],['set','Settings',1],['usr','Users']];
+function signOut(){T='';try{localStorage.removeItem('gtok')}catch(e){}unwatch();Object.assign(S,{auth:false,status:'',role:'Viewer',mode:'login',entries:[],parties:[],payments:[],users:[]});render()}
+function gate(){if(!S.auth)return vAuth();if(S.status==='approved')return null;
+return h('div',{class:'card',style:'max-width:460px;margin:30px auto'},h('h2',{},S.status==='pending'?'Waiting for admin approval':S.status==='rejected'?'Request declined':'Account disabled'),h('p',{},S.status==='pending'?'An admin must approve your account and assign a role. This page checks again every few seconds.':'Please contact an admin.'),h('button',{class:'g',onclick:signOut},'Sign out'))}
+function render(){$('#firm').textContent=S.set.firm||'Goliya Yard Ledger';const g=gate(),pend=S.users.filter(u=>u.status==='pending').length;
+$('#hr').replaceChildren(...(S.auth?[h('span',{class:'pill'},S.uname+' ('+S.role+')'),h('button',{class:'g',onclick:signOut},'Sign out')]:[]));
+$('#nav').replaceChildren(...(g?[]:TABS.filter(t=>!t[2]||isA()).map(t=>h('button',{class:(S.view===t[0]||(S.view==='bill'&&t[0]==='veh')||(S.view==='stm'&&t[0]==='par'))?'on':'',onclick:()=>{S.view=t[0];render()}},t[1]+(t[0]==='usr'&&isA()&&pend?' ('+pend+')':'')))));
+$('#v').replaceChildren(g||{dash:vDash,veh:vVeh,par:vPar,set:vSet,usr:vUsr,bill:vBill,stm:vStm}[S.view]());if(!g&&S.view==='usr')loadUsers()}
+function vDash(){const R=rows(),st=k=>R.filter(r=>r.c.stage===k).length,mx=Math.max(1,...G.map(g=>sum(R,r=>r.e['q'+g])));
+const bad=R.filter(r=>r.i.length);
+return h('div',{},h('div',{class:'kpis'},kpi('Vehicles',R.length),kpi('Pending measurement',st('Pending')),kpi('Measured',st('Measured')),kpi('In production',st('Production')),kpi('Gross amount',fmt(sum(R,r=>r.c.gross))),kpi('Mix deducted',fmt(sum(R,r=>r.c.ma))),kpi('Net total',fmt(sum(R,r=>r.c.net)))),
+h('div',{class:'card'},h('h3',{},'4 ft QFT by grade'),...G.map(g=>{const q=sum(R,r=>r.e['q'+g]);return h('div',{style:'display:flex;gap:10px;align-items:center;margin:6px 0'},h('b',{style:'width:18px'},g),h('div',{style:'flex:1'},h('div',{class:'bar',style:'width:'+(q/mx*100)+'%'})),h('span',{style:'width:90px;text-align:right'},fmt(q)))})),
+h('div',{class:'card'},h('h3',{},'Entries needing attention'),bad.length?h('div',{},...bad.slice(0,15).map(r=>h('p',{style:'margin:6px 0'},h('b',{},'#'+r.e.sr+' '+(r.e.veh||'?')+': '),r.i.join('; ')))):h('p',{class:'mut'},'No problems found. Every entry passes its checks.')))}
+function vVeh(){const R=rows().filter(r=>(!S.stage||r.c.stage===S.stage)&&(!S.party||r.e.party===S.party)&&(!S.q||(r.e.veh+' '+r.e.party+' '+r.e.edate).toLowerCase().includes(S.q.toLowerCase())));
+const bar=h('div',{class:'bar2'},h('input',{type:'search',placeholder:'Search vehicle, party, date',value:S.q,oninput:e=>{S.q=e.target.value;clearTimeout(vVeh.t);vVeh.t=setTimeout(()=>{render();const i=$('#v input');i.focus();i.setSelectionRange(99,99)},250)}}),
+h('select',{value:S.stage,onchange:e=>{S.stage=e.target.value;render()}},[['','All stages'],['Pending','Pending'],['Measured','Measured'],['Production','In production']].map(o=>h('option',{value:o[0]},o[1]))),
+h('select',{value:S.party,onchange:e=>{S.party=e.target.value;render()}},h('option',{value:''},'All parties'),S.parties.map(p=>h('option',{value:p.name},p.name))),
+canW()?h('button',{class:'b',onclick:()=>form({})},'New vehicle'):null,h('span',{class:'mut'},'Row colour: plain = pending, green = measured, red = in production'));
+return h('div',{},bar,R.length?tbl(['Sr','Entry date','Party','Vehicle','Stage','4 ft QFT','6 ft CFT','Gross','Mix','Net','Checks',''],R.map(r=>h('tr',{class:r.c.stage},h('td',{},r.e.sr),h('td',{class:'l'},r.e.edate),h('td',{class:'l'},r.e.party),h('td',{class:'l'},r.e.veh),h('td',{class:'l'},r.c.stage==='Pending'?'Pending':r.c.stage==='Measured'?'Measured':'In production'),...nums(r).map(x=>h('td',{},x)),h('td',{class:'warn'},r.i.length?r.i.join('; '):'OK'),h('td',{},h('button',{class:'g',onclick:()=>{S.sel=r.e.id;S.view='bill';render()}},'Bill'),' ',canW()?h('button',{class:'g',onclick:()=>form(r.e)},'Edit'):null))),
+h('tr',{class:'tot'},h('td',{colspan:5},'Total ('+R.length+')'),...[fmt(sum(R,r=>r.c.q4)),dash(sum(R,r=>r.e.q6)),fmt(sum(R,r=>r.c.gross)),dash(sum(R,r=>r.c.ma)),fmt(sum(R,r=>r.c.net))].map(x=>h('td',{},x)),h('td',{colspan:2}))):h('div',{class:'card'},h('p',{},S.entries.length?'No vehicles match these filters.':'No vehicles yet. '+(S.parties.length?'Select New vehicle to add the first one.':'Ask an admin to add parties first (Parties tab).'))))}
+const FLD=[['edate','Entry date yyyy/mm/dd','t'],['party','Party','p'],['veh','Vehicle no.','t'],['len','Length (ft)','n'],['fare','Fare (Rs)','n'],['mdate','Measured date yyyy/mm/dd','t'],['pcs','Total pieces','n'],['rej','Rejected pieces','n']];
+const FLD2=[...G.map(g=>['q'+g,'Grade '+g+' QFT','n']),...G.map(g=>['r'+g,'Grade '+g+' rate (blank = schedule)','n']),['m1q','Mix 1 QFT','n'],['m1r','Mix 1 rate','n'],['m2q','Mix 2 QFT','n'],['m2r','Mix 2 rate','n'],['q6','6 ft CFT','n'],['r6','6 ft rate','n']];
+function form(e){const M=$('#modal'),inp={},ed=!!e.id,fe=k=>{const[,l,t]=FLD.concat(FLD2).find(x=>x[0]===k);inp[k]=t==='p'?h('select',{value:e[k]||''},h('option',{value:''},'Select party'),S.parties.map(p=>h('option',{value:p.name},p.name))):h('input',{type:t==='n'?'number':'text',step:'any',min:t==='n'?0:null,value:e[k]??''});return h('label',{},l,inp[k])};
+inp.prod=h('select',{value:e.prod||'No'},h('option',{value:'No'},'No'),h('option',{value:'Yes'},'Yes'));inp.rem=h('input',{type:'text',value:e.rem||''});const err=h('p',{class:'warn'});
+const close=()=>{M.style.display='none';M.replaceChildren()};let dc=0;
+const go=async()=>{const o={id:e.id||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),sr:e.sr||Math.max(0,...S.entries.map(x=>n(x.sr)))+1};
+[...FLD,...FLD2].forEach(([k,,t])=>{const v=inp[k].value.trim();o[k]=t==='n'&&v!==''?+v:v});o.prod=inp.prod.value;o.rem=inp.rem.value.trim();o.by=S.uname;
+if(!o.party||!o.veh||!DATE.test(o.edate)){err.textContent='Party, vehicle number and entry date (yyyy/mm/dd) are required.';return}
+try{await db.doc('entries/'+o.id).set(o);toast('Saved vehicle #'+o.sr);close()}catch(x){err.textContent='Could not save: '+(x.message||'not permitted')}};
+M.replaceChildren(h('div',{},h('div',{class:'card'},h('h2',{},ed?'Edit vehicle #'+e.sr:'New vehicle'),h('p',{class:'mut'},'Leave rate cells blank to use the price schedule for the entry date.'),
+h('div',{class:'fg'},FLD.map(f=>fe(f[0]))),h('h3',{style:'margin:14px 0 6px'},'Measurement'),h('div',{class:'fg'},FLD2.map(f=>fe(f[0]))),h('h3',{style:'margin:14px 0 6px'},'Production'),
+h('div',{class:'fg'},h('label',{},'Sent to production?',inp.prod),h('label',{},'Remarks',inp.rem)),err,h('div',{class:'bar2',style:'margin:12px 0 0'},h('button',{class:'b',onclick:go},'Save vehicle'),h('button',{class:'g',onclick:close},'Cancel'),
+ed&&isA()?h('button',{class:'g x',onclick:async ev=>{if(!dc++){ev.target.textContent='Confirm delete';return}try{await db.doc('entries/'+e.id).delete();toast('Deleted');close()}catch(x){err.textContent='Could not delete'}}},'Delete'):null))));M.style.display='block'}
+function vBill(){const e=S.entries.find(x=>x.id===S.sel);if(!e)return h('p',{},'Entry not found.');const c=calc(e),R=(cl,...v)=>h('tr',{class:cl},v.map(x=>h('td',{},x))),I=(a,b)=>h('div',{},h('b',{},a),h('span',{},b));
+const mix=(l,q,r)=>R('',l,fmt(q),fmt(r),fmt(r2(n(q)*r)));
+const rows=[R('sec','4 FT WOOD','QFT','BASE PRICE','AMOUNT'),...G.map(g=>R('','Grade '+g,fmt(e['q'+g]),fmt(c.rt[g]),fmt(r2(n(e['q'+g])*c.rt[g])))),R('tt','Total 4 ft',fmt(c.q4),'',fmt(c.a4)),
+R('sec','6 FT WOOD','CFT','RATE','AMOUNT'),R('','6 ft',fmt(e.q6),fmt(c.rt.f6),fmt(c.a6)),R('tt','GROSS AMOUNT','','',fmt(c.gross)),
+R('sec','LESS: MIX (DIFFERENCE)','QFT','BASE PRICE','AMOUNT'),mix('Mix',e.m1q,c.rt.m1),n(e.m2q)?mix('Mix 2',e.m2q,c.rt.m2):null,R('tt','Total mix',fmt(c.mq),'',fmt(c.ma)),
+c.fa?R('','Fare ('+S.set.fare+')','','',fmt(c.fa)):null,R('net','NET TOTAL','','',fmt(c.net))];
+return h('div',{},h('div',{class:'bar2 noprint'},h('button',{class:'g',onclick:()=>{S.view='veh';render()}},'Back'),h('button',{class:'b',onclick:()=>window.print()},'Print bill (A4)')),
+h('div',{class:'bill'},h('h3',{},S.set.firm),h('div',{class:'sub'},'VEHICLE GOLIYA DETAIL BILL'+(c.stage==='Pending'?' (MEASUREMENT PENDING)':'')+'   |   Bill no. '+e.sr),
+h('div',{class:'info'},I('Party',e.party),I('Vehicle no.',e.veh),I('Entry date',e.edate),I('Measured date',e.mdate||'-'),I('Length (ft)',e.len||'-'),I('Fare (Rs)',dash(e.fare)),I('Total pieces',n(e.pcs)+' PCS'),I('Rejected',n(e.rej)+' PCS')),
+h('table',{},h('tbody',{},rows)),h('div',{class:'sig'},h('span',{},'Prepared by'),h('span',{},'Party signature'))))}
+function vPar(){const R=rows(),can=isA(),inp=h('input',{placeholder:'New party name'});
+const add=async()=>{const nm=inp.value.trim();if(!nm)return;if(S.parties.some(p=>p.name.toLowerCase()===nm.toLowerCase())){toast('That party already exists',1);return}try{await db.doc('parties/p'+Date.now().toString(36)).set({name:nm});inp.value='';toast('Party added')}catch(x){toast('Could not add party',1)}};
+const ps=[...S.parties].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>({p,r:R.filter(r=>r.e.party===p.name)}));
+return h('div',{},can?h('div',{class:'bar2'},inp,h('button',{class:'b',onclick:add},'Add party')):h('p',{class:'mut'},'Only admins can add or remove parties.'),
+ps.length?tbl(['Party','Vehicles','A QFT','B QFT','C QFT','D QFT','6 ft CFT','Gross','Mix','Net','Paid','Balance due',''],ps.map(({p,r})=>{const bl=sum(r.filter(x=>x.c.stage!=='Pending'),x=>x.c.net),pd=sum(S.payments.filter(x=>x.party===p.name),x=>x.amt);
+return h('tr',{},h('td',{class:'l'},h('a',{href:'#',onclick:ev=>{ev.preventDefault();S.party=p.name;S.view='stm';render()}},p.name)),h('td',{},r.length),...G.map(g=>h('td',{},dash(sum(r,x=>x.e['q'+g])))),h('td',{},dash(sum(r,x=>x.e.q6))),h('td',{},fmt(sum(r,x=>x.c.gross))),h('td',{},dash(sum(r,x=>x.c.ma))),h('td',{},fmt(sum(r,x=>x.c.net))),h('td',{},dash(pd)),h('td',{},h('b',{},fmt(bl-pd))),
+h('td',{},can&&!r.length?h('button',{class:'g x',onclick:async()=>{try{await db.doc('parties/'+p.id).delete();toast('Party removed')}catch(x){toast('Could not remove',1)}}},'Remove'):null))})):h('div',{class:'card'},h('p',{},'No parties yet. Add your first party above.')),h('p',{class:'mut'},'Select a party name to open its ledger. Balance due = measured vehicle bills minus payments.'))}
+function vStm(){const R=rows().filter(r=>r.e.party===S.party).reverse(),pay=S.payments.filter(x=>x.party===S.party),B=R.filter(r=>r.c.stage!=='Pending');
+const L=[...B.map(r=>({d:r.e.mdate||r.e.edate,k:0,t:'Vehicle '+r.e.veh+' (#'+r.e.sr+'): '+fmt(r.c.q4)+' QFT 4 ft'+(n(r.e.q6)?' + '+fmt(r.e.q6)+' CFT 6 ft':''),bill:r.c.net})),...pay.map(x=>({d:x.date,k:1,t:'Payment'+(x.note?': '+x.note:''),paid:n(x.amt),pid:x.id}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.k-b.k);
+const billed=sum(B,r=>r.c.net),paid=sum(pay,x=>x.amt);let bal=0;
+const pd=h('input',{placeholder:'yyyy/mm/dd',style:'width:110px'}),pa=h('input',{type:'number',step:'any',min:0,placeholder:'Amount',style:'width:120px'}),pn=h('input',{placeholder:'Note (cash, cheque)'});
+const addp=async()=>{if(!DATE.test(pd.value.trim())||!(+pa.value>0)){toast('Enter a date (yyyy/mm/dd) and an amount',1);return}try{await db.doc('payments/y'+Date.now().toString(36)).set({party:S.party,date:pd.value.trim(),amt:+pa.value,note:pn.value.trim(),by:S.uname});toast('Payment recorded')}catch(x){toast('Could not save payment',1)}};
+return h('div',{class:'ledger'},h('div',{class:'bar2 noprint'},h('button',{class:'g',onclick:()=>{S.view='par';render()}},'Back to parties'),h('button',{class:'b',onclick:()=>window.print()},'Print ledger')),
+h('h2',{style:'margin-bottom:8px'},'Party ledger: '+S.party),h('p',{class:'mut'},S.set.firm),
+h('div',{class:'kpis'},kpi('Vehicles billed',B.length),kpi('Total billed (net)',fmt(billed)),kpi('Total paid',fmt(paid)),kpi('Balance due',fmt(billed-paid))),
+canW()?h('div',{class:'bar2 noprint'},h('b',{},'Record payment'),pd,pa,pn,h('button',{class:'b',onclick:addp},'Add payment')):null,
+tbl(['Date','Particulars','Billed','Paid','Balance'],L.map(x=>{bal+=n(x.bill)-n(x.paid);let dc=0;return h('tr',{},h('td',{class:'l'},x.d),h('td',{class:'l',style:'white-space:normal'},x.t),h('td',{},dash(x.bill)),h('td',{},dash(x.paid),x.pid&&isA()?h('button',{class:'g x noprint',style:'margin-left:8px',onclick:async ev=>{if(!dc++){ev.target.textContent='Confirm';return}try{await db.doc('payments/'+x.pid).delete();toast('Payment deleted')}catch(e){toast('Could not delete',1)}}},'Delete'):null),h('td',{},fmt(bal)))}),
+h('tr',{class:'tot'},h('td',{colspan:2},'Total'),h('td',{},fmt(billed)),h('td',{},fmt(paid)),h('td',{},fmt(billed-paid)))),
+h('h3',{style:'margin:18px 0 8px'},'Vehicle detail'),
+tbl(['Sr','Entry date','Measured','Vehicle','Pieces','A','B','C','D','4 ft QFT','6 ft CFT','Gross','Mix','Net','Stage'],R.map(r=>h('tr',{class:r.c.stage},h('td',{},r.e.sr),h('td',{class:'l'},r.e.edate),h('td',{class:'l'},r.e.mdate||''),h('td',{class:'l'},r.e.veh),h('td',{},n(r.e.pcs)),...G.map(g=>h('td',{},dash(r.e['q'+g]))),h('td',{},fmt(r.c.q4)),h('td',{},dash(r.e.q6)),h('td',{},fmt(r.c.gross)),h('td',{},dash(r.c.ma)),h('td',{},fmt(r.c.net)),h('td',{class:'l'},r.c.stage))),
+h('tr',{class:'tot'},h('td',{colspan:4},'Total'),h('td',{},sum(R,r=>r.e.pcs)),...G.map(g=>h('td',{},fmt(sum(R,r=>r.e['q'+g])))),h('td',{},fmt(sum(R,r=>r.c.q4))),h('td',{},dash(sum(R,r=>r.e.q6))),h('td',{},fmt(sum(R,r=>r.c.gross))),h('td',{},dash(sum(R,r=>r.c.ma))),h('td',{},fmt(sum(R,r=>r.c.net))),h('td',{}))))}
+function vSet(){const st=JSON.parse(JSON.stringify(S.set)),firm=h('input',{value:st.firm}),fare=h('select',{value:st.fare},['Show only','Deduct from Net','Add to Net'].map(o=>h('option',{value:o},o)));
+const RK=[['from','Effective from (yyyy/mm/dd)'],['A','Grade A'],['B','Grade B'],['C','Grade C'],['D','Grade D'],['mix','Mix rate'],['f6','6 ft rate']];
+const body=h('tbody',{}),draw=()=>body.replaceChildren(...st.rates.map((r,i)=>h('tr',{},...RK.map(([k])=>h('td',{},h('input',{value:r[k]??'',style:'width:'+(k==='from'?110:70)+'px',oninput:e=>{r[k]=k==='from'?e.target.value.trim():+e.target.value}}))),h('td',{},h('button',{class:'g x',onclick:()=>{st.rates.splice(i,1);draw()}},'Remove')))));draw();
+return h('div',{class:'card'},h('h2',{},'Settings'),h('div',{class:'fg',style:'margin:12px 0'},h('label',{},'Firm name on bills',firm),h('label',{},'Fare in net total',fare)),
+h('h3',{},'Price schedule'),h('p',{class:'mut'},'A vehicle uses the latest row dated on or before its entry date. Add a new row for new prices; keep old rows so old bills never change.'),
+h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},RK.map(x=>h('th',{},x[1])),h('th',{}))),body)),
+h('div',{class:'bar2',style:'margin-top:12px'},h('button',{class:'g',onclick:()=>{st.rates.push({from:'',A:0,B:0,C:0,D:0,mix:0,f6:0});draw()}},'Add price row'),h('button',{class:'b',onclick:async()=>{st.firm=firm.value.trim()||'YOUR FIRM NAME';st.fare=fare.value;st.rates=st.rates.filter(r=>DATE.test(r.from));try{await db.doc('settings/main').set(st);toast('Settings saved')}catch(x){toast('Could not save settings',1)}}},'Save settings')))}
+function vUsr(){const me=h('div',{class:'card'},h('h3',{},'Your account'),h('p',{},S.uname+' is signed in as '+S.role+'.'),h('p',{class:'mut'},'Admin: everything, including settings, parties, users and deleting. Operator: add and edit vehicles and payments, see all reports. Viewer: read only.'));
+if(!isA())return me;
+const act=async(a,b,m)=>{try{await API(a,b);toast(m);await loadUsers(1)}catch(x){toast(x.message,1)}};
+const sel=(v,f)=>h('select',{value:v,onchange:e=>f(e.target.value)},ROLES.map(o=>h('option',{value:o},o))),pr={},P=S.users.filter(u=>u.status==='pending'),A=S.users.filter(u=>u.status!=='pending');
+return h('div',{},me,h('div',{class:'card'},h('h3',{},'Waiting for approval'),P.length?tbl(['Username','Requested','Role',''],P.map(u=>{pr[u.username]='Operator';return h('tr',{},h('td',{class:'l'},u.username),h('td',{},new Date(n(u.at)).toLocaleString()),h('td',{},sel('Operator',v=>pr[u.username]=v)),
+h('td',{},h('button',{class:'b',onclick:()=>act('setuser',{username:u.username,role:pr[u.username],status:'approved'},'Approved '+u.username)},'Approve'),' ',h('button',{class:'g x',onclick:()=>act('setuser',{username:u.username,status:'rejected'},'Rejected')},'Reject')))})):h('p',{class:'mut'},'No pending requests.')),
+h('div',{class:'card'},h('h3',{},'Accounts'),A.length?tbl(['Username','Status','Role','Reset password',''],A.map(u=>{let dc=0;const own=u.username===S.uname,pw=h('input',{placeholder:'New password',style:'width:120px'});return h('tr',{},h('td',{class:'l'},u.username),h('td',{class:'l'},u.status),h('td',{},own?u.role:sel(u.role,v=>act('setuser',{username:u.username,role:v},'Role changed'))),
+h('td',{},h('span',{style:'display:inline-flex;gap:4px'},pw,h('button',{class:'g',onclick:()=>act('resetpw',{username:u.username,password:pw.value},'Password reset')},'Set'))),
+h('td',{},own?h('span',{class:'mut'},'You'):[h('button',{class:'g',onclick:()=>act('setuser',{username:u.username,status:u.status==='approved'?'disabled':'approved'},'Updated')},u.status==='approved'?'Disable':'Approve'),' ',h('button',{class:'g x',onclick:ev=>{if(!dc++){ev.target.textContent='Confirm remove';return}act('removeuser',{username:u.username},'Removed')}},'Remove')]))})):h('p',{class:'mut'},'No accounts yet.')))}
+const ROLES=['Admin','Operator','Viewer'];
+async function loadUsers(f){if(!isA())return;try{const j=await API('users'),s=JSON.stringify(j.users);if(f||s!==S.uj){S.uj=s;S.users=j.users;render()}}catch(x){}}
+async function API(a,b={}){const r=await fetch('/api',{method:'POST',headers:{'content-type':'application/json',...(T?{authorization:'Bearer '+T}:{})},body:JSON.stringify({a,...b})});const j=await r.json().catch(()=>({error:'Server error'}));if(!r.ok)throw new Error(j.error||'Request failed');return j}
+let W=[],K=[];const kick=()=>K.forEach(f=>f());
+const db={doc:p=>({set:async d=>{await API('set',{p,d});kick()},delete:async()=>{await API('del',{p});kick()}})};
+function unwatch(){W.forEach(f=>f());W=[];K=[]}
+function watch(){unwatch();const sub=(c,cb)=>{let ts=-1,on=true;const tick=async()=>{try{const j=await API('list',{c,since:ts});if(on&&!j.same){ts=j.ts;cb(j.docs)}}catch(e){}};tick();const id=setInterval(tick,4000);K.push(tick);W.push(()=>{on=false;clearInterval(id)})},mk=d=>d.map(x=>({id:x.id,...x.d}));
+sub('entries',d=>{S.entries=mk(d);render()});sub('parties',d=>{S.parties=mk(d);render()});sub('payments',d=>{S.payments=mk(d);render()});sub('settings',d=>{const m=d.find(x=>x.id==='main');if(m)S.set=Object.assign(S.set,m.d);render()})}
+function ses(u,t){T=t;try{localStorage.setItem('gtok',t)}catch(e){}Object.assign(S,{auth:true,uname:u.username,role:u.role,status:u.status});if(u.status==='approved')watch();render()}
+function vAuth(){const reg=S.mode==='reg',u=h('input',{placeholder:'Username',autocomplete:'username'}),p=h('input',{type:'password',placeholder:'Password',autocomplete:reg?'new-password':'current-password'}),p2=reg?h('input',{type:'password',placeholder:'Repeat password',autocomplete:'new-password'}):null,err=h('p',{class:'warn'});
+const go=async()=>{err.textContent='';const U=u.value.trim().toLowerCase();try{if(reg){if(p.value!==p2.value){err.textContent='The two passwords do not match.';return}await API('register',{username:U,password:p.value})}const j=await API('login',{username:U,password:p.value});ses(j.user,j.token)}catch(x){err.textContent=x.message}};
+return h('div',{class:'card',style:'max-width:380px;margin:30px auto',onkeydown:e=>{if(e.key==='Enter')go()}},h('h2',{},reg?'Create your account':'Sign in'),h('p',{class:'mut'},reg?'New accounts must be approved by an admin before you can use the app.':'Enter your username and password.'),
+h('div',{class:'fg',style:'grid-template-columns:1fr;margin:12px 0'},u,p,p2),err,h('div',{class:'bar2'},h('button',{class:'b',onclick:go},reg?'Register':'Sign in'),h('button',{class:'g',onclick:()=>{S.mode=reg?'login':'reg';render()}},reg?'I already have an account':'Register a new account')))}
+async function init(){try{T=localStorage.getItem('gtok')||''}catch(e){}
+if(T){try{const j=await API('me');ses(j.user,T)}catch(e){T=''}}render();
+setInterval(async()=>{if(!S.auth)return;try{const j=await API('me'),was=S.status;S.role=j.user.role;S.status=j.user.status;if(was!==S.status){if(S.status==='approved')watch();render()}}catch(e){if(/sign in again/i.test(e.message))signOut()}loadUsers()},6000)}
+init();
+</script></body></html>
